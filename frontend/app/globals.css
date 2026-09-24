@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+@plugin "daisyui/theme" {
+  name: "hms";
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #eef2f4;
+  --color-base-300: #dae2e6;
+  --color-base-content: #16232e;
+
+  --color-primary: #0b6e5f;
+  --color-primary-content: #ffffff;
+
+  --color-secondary: #2d5f7c;
+  --color-secondary-content: #ffffff;
+
+  --color-accent: #c2721a;
+  --color-accent-content: #ffffff;
+
+  --color-neutral: #16232e;
+  --color-neutral-content: #ffffff;
+
+  --color-info: #2d5f7c;
+  --color-success: #0b6e5f;
+  --color-warning: #c2721a;
+  --color-error: #a32c22;
+
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.375rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* role colour spine — hospital wristband coding */
+.spine-admin    { box-shadow: inset 3px 0 0 #0b6e5f; }
+.spine-doctor   { box-shadow: inset 3px 0 0 #2d5f7c; }
+.spine-patient  { box-shadow: inset 3px 0 0 #7c6a2d; }
+.spine-receptionist { box-shadow: inset 3px 0 0 #6b4a7c; }
+.spine-off      { box-shadow: inset 3px 0 0 #b9c4ca; }
