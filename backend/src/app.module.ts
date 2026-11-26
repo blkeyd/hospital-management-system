@@ -1,7 +1,5 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
 import { SharedCoreModule } from './shared-core/shared-core.module';
 import { AdminModule } from './admin/admin.module';
@@ -12,7 +10,7 @@ import { ReceptionistModule } from './receptionist/receptionist.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
-      isGlobal: true, // Makes ConfigService available everywhere
+      isGlobal: true,
     }),
     DatabaseModule,
     SharedCoreModule,
@@ -21,7 +19,7 @@ import { ReceptionistModule } from './receptionist/receptionist.module';
     PatientModule,
     ReceptionistModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [],
+  providers: [],
 })
 export class AppModule {}

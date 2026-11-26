@@ -5,7 +5,9 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Admin } from './entities/admin.entity';
 import { Department } from './entities/department.entity';
 import { Permission } from './entities/permission.entity';
-import { UserStatus } from './entities/user-status.entity';
+import { UserStatus } from '../shared-core/entities/user-status.entity';
+import { Patient } from '../patient/entities/patient.entity';
+import { Receptionist } from '../receptionist/entities/receptionist.entity';
 import { User } from '../shared-core/entities/user.entity';
 import { Doctor } from '../doctor/entities/doctor.entity';
 import { Appointment } from '../receptionist/entities/appointment.entity';
@@ -28,6 +30,8 @@ import { AdminRolesGuard } from './security/admin-roles.guard';
       User,
       Doctor,
       Appointment,
+      Patient,
+      Receptionist,
     ]),
     JwtModule.registerAsync({
       imports: [ConfigModule],

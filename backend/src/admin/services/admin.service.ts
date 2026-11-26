@@ -9,8 +9,11 @@ import { User } from '../../shared-core/entities/user.entity';
 import { Role } from '../../shared-core/enums/role.enum';
 import { Admin } from '../entities/admin.entity';
 import { Permission } from '../entities/permission.entity';
-import { UserStatus } from '../entities/user-status.entity';
+import { UserStatus } from '../../shared-core/entities/user-status.entity';
 import { AdminLoginDto, AssignPermissionsDto, CreatePermissionDto, CreateUserDto, UpdateStatusDto, UpdateUserDto } from '../dto/admin-form.dto';
+import { Doctor } from '../../doctor/entities/doctor.entity';
+import { Patient } from '../../patient/entities/patient.entity';
+import { Receptionist } from '../../receptionist/entities/receptionist.entity';
 
 @Injectable()
 export class AdminService {
@@ -37,6 +40,9 @@ export class AdminService {
     @InjectRepository(Admin) private adminRepo: Repository<Admin>,
     @InjectRepository(Permission) private permRepo: Repository<Permission>,
     @InjectRepository(UserStatus) private statusRepo: Repository<UserStatus>,
+    @InjectRepository(Doctor) private doctorRepo: Repository<Doctor>,
+    @InjectRepository(Patient) private patientRepo: Repository<Patient>,
+    @InjectRepository(Receptionist) private receptionistRepo: Repository<Receptionist>,
     private jwtService: JwtService,
   ) {}
 
@@ -98,6 +104,14 @@ export class AdminService {
 
     if (saved.role === Role.ADMIN) {
       await this.adminRepo.save(this.adminRepo.create({ user: saved }));
+    } else if (saved.role === Role.DOCTOR) {
+      await this.doctorRepo.save(
+        this.doctorRepo.create({ user: saved, specialization: 'General', experience: 0 }),
+      );
+    } else if (saved.role === Role.PATIENT) {
+      await this.patientRepo.save(this.patientRepo.create({ user: saved }));
+    } else if (saved.role === Role.RECEPTIONIST) {
+      await this.receptionistRepo.save(this.receptionistRepo.create({ user: saved }));
     }
 
     await this.sendEmail(
