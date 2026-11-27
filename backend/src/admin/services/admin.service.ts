@@ -10,7 +10,7 @@ import { Role } from '../../shared-core/enums/role.enum';
 import { Admin } from '../entities/admin.entity';
 import { Permission } from '../entities/permission.entity';
 import { UserStatus } from '../../shared-core/entities/user-status.entity';
-import { AdminLoginDto, AssignPermissionsDto, CreatePermissionDto, CreateUserDto, UpdateStatusDto, UpdateUserDto } from '../dto/admin-form.dto';
+import { AdminLoginDto, AssignPermissionsDto, CreatePermissionDto, CreateUserDto, ResetPasswordDto, UpdateStatusDto, UpdateUserDto } from '../dto/admin-form.dto';
 import { Doctor } from '../../doctor/entities/doctor.entity';
 import { Patient } from '../../patient/entities/patient.entity';
 import { Receptionist } from '../../receptionist/entities/receptionist.entity';
@@ -208,6 +208,28 @@ export class AdminService {
     await this.notify(`User deleted: ${user.name}`, 'error');
 
     return { message: 'User deleted successfully' };
+  }
+
+    async resetPassword(id: string, dto: ResetPasswordDto) {
+    const user = await this.userRepo.findOneBy({ id });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const hashed = await bcrypt.hash(dto.password, 10);
+    await this.userRepo.update(id, { password: hashed });
+
+    await this.sendEmail(
+      user.email,
+      'Your HMS password was reset',
+      `<p>Hello ${user.name},</p>
+       <p>An administrator reset your password.</p>
+       <p><b>New password:</b> ${dto.password}</p>`,
+    );
+
+    await this.notify(`Password reset for ${user.name}`, 'warning');
+
+    return { message: 'Password reset for ' + user.email };
   }
 
 

@@ -9,7 +9,8 @@ export default function MyNavigation() {
       <nav className="flex items-center gap-6 text-sm">
         <Link href="/services" className="hover:text-primary">Services</Link>
         <Link href="/about" className="hover:text-primary">About</Link>
-        <Link href="/login" className="btn btn-primary btn-sm">Staff login</Link>
+        <Link href="/register" className="hover:text-primary">Sign up</Link>
+        <Link href="/login" className="btn btn-primary btn-sm">Log in</Link>
       </nav>
     </header>
   );

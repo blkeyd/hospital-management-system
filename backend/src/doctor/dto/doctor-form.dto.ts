@@ -1,6 +1,7 @@
 import {
-  IsArray, IsEnum, IsInt, IsOptional, IsString, IsUUID, Length, Max, MaxLength, Min,
+  IsArray, IsEnum, IsInt, IsOptional, IsString, Length, Matches, Max, MaxLength, Min,
 } from 'class-validator';
+import { UUID_PATTERN } from '../../shared-core/dto/uuid.validator';
 import { AppointmentStatus } from '../../shared-core/enums/appointment-status.enum';
 
 export class UpdateDoctorProfileDto {
@@ -23,7 +24,7 @@ export class UpdateDoctorProfileDto {
 
 export class AssignCoveredDepartmentsDto {
   @IsArray({ message: 'departmentIds must be an array' })
-  @IsUUID('4', { each: true, message: 'Each departmentId must be a valid UUID' })
+  @Matches(UUID_PATTERN, { each: true, message: 'Each departmentId must be a valid UUID' })
   departmentIds: string[];
 }
 

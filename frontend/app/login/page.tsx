@@ -1,15 +1,14 @@
 "use client"
 
 import MyHeader from "@/components/header";
-import MyNavigation from "@/components/navigation";
 import MyField from "@/components/field";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import axios from "axios";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import api, { getErrorMessage } from "@/lib/api";
 
 const loginSchema = z.object({
   email: z
@@ -25,6 +24,13 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
+const homeByRole: Record<string, string> = {
+  admin: "/admin",
+  doctor: "/doctor",
+  patient: "/patient",
+  receptionist: "/receptionist",
+};
+
 export default function Login() {
   const router = useRouter();
   const [serverError, setServerError] = useState("");
@@ -39,30 +45,30 @@ export default function Login() {
 
   async function onSubmit(data: LoginFormData) {
     try {
-      const response = await axios.post(
-        process.env.NEXT_PUBLIC_API_ENDPOINT + "/admin/login",
-        data
-      );
-      localStorage.setItem("token", response.data.accessToken);
-      localStorage.setItem("name", response.data.user.name);
-      router.push("/admin");
+      setServerError("");
+      const response = await api.post("/auth/login", data);
+
+      const { accessToken, user } = response.data;
+      localStorage.setItem("token", accessToken);
+      localStorage.setItem("name", user.name);
+      localStorage.setItem("role", user.role);
+
+      router.push(homeByRole[user.role] || "/");
     } catch (error: any) {
       console.log(error);
-      if (error.response) {
-        setServerError(error.response.data.message);
-      } else {
-        setServerError("Cannot reach the server");
-      }
+      setServerError(getErrorMessage(error));
     }
   }
 
   return (
     <>
-      <MyHeader name="Admin Login" message="Log in to the admin portal" />
-      <MyNavigation />
+      <MyHeader name="Log in" message="Access your hospital account" />
 
-      <h1 className="mb-2 text-3xl font-bold">Admin Login</h1>
-      <p className="mb-8 opacity-70">Use your administrator email and password.</p>
+      <h1 className="mb-2 text-3xl font-bold">Log in</h1>
+      <p className="mb-8 opacity-70">
+        Staff and patients use the same login. You will be taken to the right
+        portal automatically.
+      </p>
 
       <div className="card w-full max-w-md bg-base-100 shadow">
         <div className="card-body">
@@ -81,14 +87,19 @@ export default function Login() {
               </div>
             )}
 
-            <button type="submit" className="btn btn-primary w-full">Log in</button>
+            <button type="submit" className="btn btn-primary w-full">
+              Log in
+            </button>
           </form>
         </div>
       </div>
 
-      <div className="mt-8">
-        <Link href="/" className="btn btn-ghost btn-sm">Back to home</Link>
-      </div>
+      <p className="mt-8 text-sm">
+        New patient?{" "}
+        <Link href="/register" className="link link-primary">
+          Create an account
+        </Link>
+      </p>
     </>
   );
 }

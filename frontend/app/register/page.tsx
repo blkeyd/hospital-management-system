@@ -1,15 +1,14 @@
 "use client"
 
 import MyHeader from "@/components/header";
-import MyNavigation from "@/components/navigation";
 import MyField from "@/components/field";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import axios from "axios";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import api, { getErrorMessage } from "@/lib/api";
 
 const registerSchema = z
   .object({
@@ -28,9 +27,17 @@ const registerSchema = z
       .nonempty("Phone is required")
       .min(6, "Phone must be at least 6 characters"),
 
-    role: z.enum(["admin", "doctor", "patient", "receptionist"], {
-      message: "Please select a role",
+    dateOfBirth: z.string().optional(),
+
+    gender: z.enum(["male", "female", "other"], {
+      message: "Please select a gender",
     }),
+
+    bloodGroup: z.enum(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"], {
+      message: "Please select a blood group",
+    }),
+
+    address: z.string().optional(),
 
     password: z
       .string()
@@ -60,42 +67,42 @@ export default function Register() {
 
   async function onSubmit(data: RegisterFormData) {
     try {
-      const userData = {
+      setServerError("");
+
+      const payload: any = {
         name: data.name,
         email: data.email,
         phone: data.phone,
-        role: data.role,
+        gender: data.gender,
+        bloodGroup: data.bloodGroup,
         password: data.password,
       };
-      const token = localStorage.getItem("token");
-      await axios.post(
-        process.env.NEXT_PUBLIC_API_ENDPOINT + "/admin/users",
-        userData,
-        { headers: { Authorization: "Bearer " + token } }
-      );
-      router.push("/admin/users");
+      if (data.dateOfBirth) payload.dateOfBirth = data.dateOfBirth;
+      if (data.address) payload.address = data.address;
+
+      const response = await api.post("/patient/auth/register", payload);
+
+      const { accessToken, user } = response.data;
+      localStorage.setItem("token", accessToken);
+      localStorage.setItem("name", user.name);
+      localStorage.setItem("role", user.role);
+
+      router.push("/patient");
     } catch (error: any) {
       console.log(error);
-      if (error.response) {
-        const message = error.response.data.message;
-        if (Array.isArray(message)) {
-          setServerError(message.join(", "));
-        } else {
-          setServerError(message);
-        }
-      } else {
-        setServerError("Cannot reach the server");
-      }
+      setServerError(getErrorMessage(error));
     }
   }
 
   return (
     <>
-      <MyHeader name="Register New Account" message="Create a new hospital account" />
-      <MyNavigation />
+      <MyHeader name="Create an account" message="Register as a patient" />
 
-      <h1 className="mb-2 text-3xl font-bold">Register New Account</h1>
-      <p className="mb-8 opacity-70">Fill in the details to add a staff member or patient.</p>
+      <h1 className="mb-2 text-3xl font-bold">Patient registration</h1>
+      <p className="mb-8 max-w-prose opacity-70">
+        Create an account to book appointments and view your medical history.
+        Staff accounts are created by an administrator.
+      </p>
 
       <div className="card w-full max-w-md bg-base-100 shadow">
         <div className="card-body">
@@ -112,14 +119,35 @@ export default function Register() {
               <input type="text" className="input w-full" {...register("phone")} />
             </MyField>
 
-            <MyField label="Role" error={errors.role?.message}>
-              <select className="select w-full" {...register("role")}>
-                <option value="">Select a role</option>
-                <option value="admin">Admin</option>
-                <option value="doctor">Doctor</option>
-                <option value="patient">Patient</option>
-                <option value="receptionist">Receptionist</option>
+            <MyField label="Date of birth" error={errors.dateOfBirth?.message}>
+              <input type="date" className="input w-full" {...register("dateOfBirth")} />
+            </MyField>
+
+            <MyField label="Gender" error={errors.gender?.message}>
+              <select className="select w-full" {...register("gender")}>
+                <option value="">Select</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
               </select>
+            </MyField>
+
+            <MyField label="Blood group" error={errors.bloodGroup?.message}>
+              <select className="select w-full" {...register("bloodGroup")}>
+                <option value="">Select</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </MyField>
+
+            <MyField label="Address" error={errors.address?.message}>
+              <input type="text" className="input w-full" {...register("address")} />
             </MyField>
 
             <MyField label="Password" error={errors.password?.message}>
@@ -136,14 +164,19 @@ export default function Register() {
               </div>
             )}
 
-            <button type="submit" className="btn btn-primary w-full">Create account</button>
+            <button type="submit" className="btn btn-primary w-full">
+              Create account
+            </button>
           </form>
         </div>
       </div>
 
-      <div className="mt-8">
-        <Link href="/admin" className="btn btn-ghost btn-sm">Back to dashboard</Link>
-      </div>
+      <p className="mt-8 text-sm">
+        Already have an account?{" "}
+        <Link href="/login" className="link link-primary">
+          Log in
+        </Link>
+      </p>
     </>
   );
 }

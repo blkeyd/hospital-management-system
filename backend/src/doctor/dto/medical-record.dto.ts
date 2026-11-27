@@ -1,7 +1,8 @@
-import { IsNotEmpty, IsOptional, IsString, IsUUID, Length } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, Length, Matches } from 'class-validator';
+import { UUID_PATTERN } from '../../shared-core/dto/uuid.validator';
 
 export class CreateMedicalRecordDto {
-  @IsUUID('4', { message: 'patientId must be a valid UUID' })
+  @Matches(UUID_PATTERN, { message: 'patientId must be a valid UUID' })
   patientId: string;
 
   @IsString()

@@ -23,7 +23,7 @@ export class DoctorService {
 
   async getDoctors(): Promise<any[]> {
     const doctors = await this.doctorRepo.find({
-      relations: { user: true, department: true },
+      relations: { user: true, department: true, coveredDepartments: true },
     });
     return doctors.map((doc) => this.toSafeDoctor(doc));
   }

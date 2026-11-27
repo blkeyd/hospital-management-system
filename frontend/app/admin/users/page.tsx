@@ -38,6 +38,16 @@ export default function ViewUsers() {
     }
   }
 
+    async function toggleActive(id: string, current: boolean) {
+    try {
+      setServerError("");
+      await api.patch("/admin/users/" + id + "/status", { isActive: !current });
+      getUsers();
+    } catch (error: any) {
+      setServerError(getErrorMessage(error));
+    }
+  }
+
   const printRows = (users: any) => {
     return users.map((item: any, index: number) => (
       <tr key={index}>

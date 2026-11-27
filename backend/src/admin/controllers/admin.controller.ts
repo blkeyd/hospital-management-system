@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPi
 import { AdminService } from '../services/admin.service';
 import { AdminRolesGuard } from '../security/admin-roles.guard';
 import { AdminExceptionFilter } from '../security/admin-exception.filter';
-import { AdminLoginDto, AssignPermissionsDto, CreatePermissionDto, CreateUserDto, UpdateStatusDto, UpdateUserDto } from '../dto/admin-form.dto';
+import { AdminLoginDto, AssignPermissionsDto, CreatePermissionDto, CreateUserDto, UpdateStatusDto, UpdateUserDto, ResetPasswordDto } from '../dto/admin-form.dto';
 
 @Controller('admin')
 @UseFilters(AdminExceptionFilter)
@@ -75,5 +75,14 @@ export class AdminController {
   @UseGuards(AdminRolesGuard)
   getUserPermissions(@Param('id', ParseUUIDPipe) id: string) {
     return this.adminService.getUserPermissions(id);
+  }
+
+
+  @Patch('users/:id/password')
+  resetPassword(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ResetPasswordDto,
+  ) {
+    return this.adminService.resetPassword(id, dto);
   }
 }

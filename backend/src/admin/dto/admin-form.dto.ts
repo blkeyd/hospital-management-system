@@ -1,5 +1,6 @@
-import { IsArray, IsBoolean, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, IsUUID, Length, MinLength } from 'class-validator';
+import { IsArray, IsBoolean, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, Length, Matches, MinLength } from 'class-validator';
 import { Role } from '../../shared-core/enums/role.enum';
+import { UUID_PATTERN } from '../../shared-core/dto/uuid.validator';
 
 export class AdminLoginDto {
   @IsEmail({}, { message: 'A valid email is required' })
@@ -53,6 +54,12 @@ export class UpdateStatusDto {
   isActive: boolean;
 }
 
+export class ResetPasswordDto {
+  @IsString()
+  @MinLength(6, { message: 'Password must be at least 6 characters' })
+  password: string;
+}
+
 export class CreatePermissionDto {
   @IsString()
   @IsNotEmpty({ message: 'Permission name is required' })
@@ -65,6 +72,6 @@ export class CreatePermissionDto {
 
 export class AssignPermissionsDto {
   @IsArray({ message: 'permissionIds must be an array' })
-  @IsUUID('4', { each: true, message: 'Each permissionId must be a valid UUID' })
+  @Matches(UUID_PATTERN, { each: true, message: 'Each permissionId must be a valid UUID' })
   permissionIds: string[];
 }

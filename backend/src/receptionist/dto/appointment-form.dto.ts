@@ -1,13 +1,14 @@
 import {
-  IsDateString, IsEnum, IsOptional, IsString, IsUUID, MaxLength,
+  IsDateString, IsEnum, IsOptional, IsString, Matches, MaxLength,
 } from 'class-validator';
+import { UUID_PATTERN } from '../../shared-core/dto/uuid.validator';
 import { AppointmentStatus } from '../../shared-core/enums/appointment-status.enum';
 
 export class CreateAppointmentDto {
-  @IsUUID('4', { message: 'patientId must be a valid UUID' })
+  @Matches(UUID_PATTERN, { message: 'patientId must be a valid UUID' })
   patientId: string;
 
-  @IsUUID('4', { message: 'doctorId must be a valid UUID' })
+  @Matches(UUID_PATTERN, { message: 'doctorId must be a valid UUID' })
   doctorId: string;
 
   @IsDateString({}, { message: 'appointmentDate must be a valid date and time' })
@@ -39,11 +40,11 @@ export class UpdateAppointmentStatusDto {
 
 export class AppointmentQueryDto {
   @IsOptional()
-  @IsUUID('4', { message: 'doctorId must be a valid UUID' })
+  @Matches(UUID_PATTERN, { message: 'doctorId must be a valid UUID' })
   doctorId?: string;
 
   @IsOptional()
-  @IsUUID('4', { message: 'patientId must be a valid UUID' })
+  @Matches(UUID_PATTERN, { message: 'patientId must be a valid UUID' })
   patientId?: string;
 
   @IsOptional()

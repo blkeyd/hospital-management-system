@@ -6,6 +6,7 @@ import * as bcrypt from 'bcrypt';
 import { User } from '../entities/user.entity';
 import { UserStatus } from '../entities/user-status.entity';
 import { LoginDto } from '../dto/auth.dto';
+import { UpdateMeDto } from '../dto/update-me.dto';
 
 @Injectable()
 export class AuthService {
@@ -63,5 +64,22 @@ export class AuthService {
     if (status && !status.isActive) {
       throw new UnauthorizedException('This account has been deactivated');
     }
+  }
+
+    async getMe(userId: string) {
+    const user = await this.userRepo.findOneBy({ id: userId });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
+  }
+
+  async updateMe(userId: string, dto: UpdateMeDto) {
+    const user = await this.userRepo.findOneBy({ id: userId });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    await this.userRepo.update(userId, dto);
+    return this.getMe(userId);
   }
 }
